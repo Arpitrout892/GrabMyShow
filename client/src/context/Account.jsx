@@ -18,16 +18,21 @@ function Session({ id, children }) {
   const [retry, setRetry] = useState(0);
 
   const request = useCallback(async (path, method = "GET", body) => {
-    const token = await getToken();
-    if (!token) throw new Error("Sign in to continue.");
-    const response = await fetch(API_URL + "/users" + path, {
-      method, headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.message || "Request failed.");
+    async function send(refresh) {
+      const token = await getToken({ skipCache: refresh });
+      if (!token) throw new Error("Sign in again to continue.");
+      return fetch(API_URL + "/users" + path, {
+        method, headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    }
+    const force = path === "/me" && retry > 0;
+    let response = await send(force);
+    if (response.status === 401 && path === "/me" && !force) response = await send(true);
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data) throw new Error((data?.message || "Account service unavailable.") + " (" + response.status + ")");
     return data;
-  }, [getToken]);
+  }, [getToken, retry]);
 
   const metadata = JSON.stringify({
     firstName: user?.firstName, lastName: user?.lastName, imageUrl: user?.imageUrl,
@@ -43,8 +48,8 @@ function Session({ id, children }) {
     let active = true;
     request("/me", "PUT", JSON.parse(metadata)).then(data => {
       if (active) { setProfile(data); setError(""); }
-    }).catch(() => {
-      if (active) setError("Could not sync your account.");
+    }).catch(err => {
+      if (active) setError(err instanceof TypeError ? "Could not reach the account service." : err.message);
     });
     return () => { active = false; };
   }, [id, user?.id, metadata, request, retry]);

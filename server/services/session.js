@@ -2,7 +2,9 @@ import { clientOrigin } from "../config/origin.js";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import User from "../models/User.js";
 
-export function sessionGuard(issuer, keys = createRemoteJWKSet(new URL(issuer + "/.well-known/jwks.json"))) {
+export function sessionGuard(rawIssuer, keys) {
+  const issuer = rawIssuer.trim().replace(/\/+$/, "");
+  keys ??= createRemoteJWKSet(new URL(issuer + "/.well-known/jwks.json"));
   return async (req, res, next) => {
     res.set("Cache-Control", "private, no-store");
     const token = req.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1];
@@ -19,7 +21,8 @@ export function sessionGuard(issuer, keys = createRemoteJWKSet(new URL(issuer + 
       }
       req.clerkId = payload.sub;
       next();
-    } catch {
+    } catch (err) {
+      console.warn("Session verification failed", err.code || err.name, err.claim || "");
       res.status(401).json({ message: "Session unavailable. Refresh and sign in again." });
     }
   };

@@ -9,7 +9,7 @@ function clerkProfile(data) {
     profileVerified: primary?.verification?.status === "verified",
     authProviders: [...new Set([
       ...(data.password_enabled ? ["password"] : []),
-      ...data.external_accounts.map(a => a.provider.replace(/^oauth_/, "")),
+      ...(data.external_accounts || []).map(a => a.provider.replace(/^oauth_/, "")),
     ])],
   };
 }
@@ -24,10 +24,18 @@ export async function syncUser(req, res) {
   let profile;
   if (process.env.CLERK_SECRET_KEY) {
     const response = await fetch("https://api.clerk.com/v1/users/" + encodeURIComponent(req.clerkId), {
-      headers: { Authorization: "Bearer " + process.env.CLERK_SECRET_KEY },
+      headers: { Authorization: "Bearer " + process.env.CLERK_SECRET_KEY.trim() },
       signal: AbortSignal.timeout(8000),
-    });
-    if (!response.ok) return res.status(502).json({ message: "Clerk profile unavailable." });
+    }).catch(() => null);
+    if (!response || response.status === 429 || response.status >= 500) {
+      const saved = await User.findOne({ clerkId: req.clerkId, profileVerified: true });
+      if (saved) return res.json(saved);
+      return res.status(503).json({ message: "Clerk is temporarily unavailable. Please retry." });
+    }
+    if (!response.ok) {
+      console.warn("Clerk user lookup failed", response.status);
+      return res.status(502).json({ message: "The server could not retrieve your Clerk profile." });
+    }
     profile = clerkProfile(await response.json());
   } else {
     // Display metadata only. Session signature determines ownership, never email or provider.
