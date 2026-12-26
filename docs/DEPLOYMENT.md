@@ -12,7 +12,7 @@ Use the same GitHub repository and the main branch for both services. Keep local
 | CLIENT_URL | Exact browser origin such as `https://your-project.vercel.app`, without a path |
 | MONGODB_URI | Atlas connection string with the database name `/grabmyshow`. Use a dedicated database user with readWrite on that database. |
 | TMDB_API_KEY | TMDB API Read Access Token, without a Bearer prefix |
-| CLERK_ISSUER | HTTPS Clerk Frontend API origin, without trailing slash |
+| CLERK_ISSUER | Public Clerk Frontend API origin set in render.yaml. Update it when switching Clerk instances. |
 | CLERK_SECRET_KEY | Server secret from the matching Clerk instance |
 
 3. Add the [Render service outbound ranges](https://render.com/docs/outbound-ip-addresses) to Atlas Network Access. Retry the deploy if it started before Atlas allowed the connection. Do not run the seed or migration scripts on the populated database.

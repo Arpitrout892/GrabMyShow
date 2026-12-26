@@ -16,7 +16,7 @@ services:
       - key: MONGODB_URI
         sync: false
       - key: CLERK_ISSUER
-        sync: false
+        value: https://destined-rodent-7224.clerk.accounts.dev
       - key: CLERK_SECRET_KEY
         sync: false
       - key: TMDB_API_KEY
