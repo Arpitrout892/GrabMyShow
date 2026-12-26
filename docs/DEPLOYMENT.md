@@ -5,7 +5,7 @@ Use the same GitHub repository and the main branch for both services. Keep local
 ## Render API
 
 1. Create a Blueprint from the repository using the root `render.yaml`. Keep the root directory at the repository root. The server imports the shared seating layout from client/src/data.
-2. Enter these values in Render. If you do not know the Vercel origin yet, use `https://pending.invalid` for CLIENT_URL and replace it after Vercel assigns a domain.
+2. Enter the secret values in Render. The Blueprint sets CLIENT_URL to the project's Vercel origin. Update it in render.yaml if the domain changes.
 
 | Variable | Value |
 | --- | --- |
@@ -22,7 +22,7 @@ Use the same GitHub repository and the main branch for both services. Keep local
 
 1. Import the repository with **client** as the Root Directory and Vite as the framework. Choose Node.js 24. The included vercel.json handles direct visits to React Router paths.
 2. Set `VITE_API_URL` to the actual Render HTTPS origin without `/api`. Set `VITE_CLERK_PUBLISHABLE_KEY` to the public key for the same instance as the API. No server secrets belong in Vercel.
-3. Deploy and copy the stable frontend origin into Render's CLIENT_URL. Redeploy Render after saving. Changing a Vite setting requires rebuilding the frontend.
+3. Deploy and confirm the stable frontend origin matches CLIENT_URL in render.yaml. Changing a Vite setting requires rebuilding the frontend.
 
 ## Before sharing
 

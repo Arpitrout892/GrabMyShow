@@ -12,7 +12,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: CLIENT_URL
-        sync: false
+        value: https://grabmyshow-self.vercel.app
       - key: MONGODB_URI
         sync: false
       - key: CLERK_ISSUER
