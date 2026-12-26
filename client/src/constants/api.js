@@ -1,5 +1,3 @@
-export const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY;
-
-export const TMDB_BASE_URL = import.meta.env.VITE_TMDB_BASE_URL;
-
-export const TMDB_IMAGE_URL = import.meta.env.VITE_TMDB_IMAGE_URL;
+const origin = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:8000" : "");
+export const API_URL = origin.replace(/\/+$/, "") + "/api";
+export const TMDB_IMAGE_URL = "https://image.tmdb.org/t/p";

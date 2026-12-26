@@ -1,3 +1,4 @@
+import { API_URL } from "../constants/api";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Send } from "lucide-react";
@@ -12,7 +13,7 @@ function ContactForm() {
     const form = event.currentTarget;
     setStatus("sending");
     try {
-      const response = await fetch("http://localhost:8000/api/contact", {
+      const response = await fetch(API_URL + "/contact", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(Object.fromEntries(new FormData(form))),
       });

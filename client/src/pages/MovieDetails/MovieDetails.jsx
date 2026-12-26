@@ -5,12 +5,7 @@ import TrailerModal from "../../components/movie/TrailerModal";
 import SimilarMovies from "./SimilarMovies";
 import MovieDetailsSkeleton from "../../components/skeleton/MovieDetailsSkeleton";
 
-import {
-  getMovieCredits,
-  getMovieDetails,
-  getMovieVideos,
-  getSimilarMovies,
-} from "../../services/movie.service";
+import { getMovieDetails } from "../../services/movie.service";
 
 import "./MovieDetails.css";
 import { WishlistButton } from "../../context/Account";
@@ -37,17 +32,11 @@ function MovieDetails() {
     const fetchMovieData = async () => {
       setLoading(true);
       try {
-        const [details, credits, movieVideos, similar] = await Promise.all([
-          getMovieDetails(id),
-          getMovieCredits(id),
-          getMovieVideos(id),
-          getSimilarMovies(id),
-        ]);
-
+        const details = await getMovieDetails(id);
         setMovie(details);
-        setCast(credits);
-        setVideos(movieVideos);
-        setSimilarMovies(similar);
+        setCast(details.credits?.cast || []);
+        setVideos(details.videos?.results || []);
+        setSimilarMovies(details.similar?.results || []);
       } catch (error) {
         console.error("Failed to load movie details:", error);
       } finally {

@@ -1,7 +1,8 @@
+import { API_URL } from "../constants/api";
 import axios from "axios";
 
-const movieApi = axios.create({
-    baseURL: "http://localhost:8000/api/movies",
+export const movieApi = axios.create({
+    baseURL: API_URL + "/movies",
 });
 
 export const getNowPlayingMovies = async () => {

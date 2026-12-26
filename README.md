@@ -14,7 +14,7 @@ A unique MongoDB index on show, date and seat prevents overlapping bookings. If 
 
 ## Run locally
 
-Use Node.js 24, npm and a dedicated MongoDB database. Create a Clerk application and obtain an API key and read access token from [TMDB](https://developer.themoviedb.org/docs/getting-started).
+Use Node.js 24, npm and a dedicated MongoDB database. Create a Clerk application and obtain an API read access token from [TMDB](https://developer.themoviedb.org/docs/getting-started).
 
 ```sh
 git clone https://github.com/Arpitrout892/GrabMyShow.git
@@ -23,7 +23,9 @@ npm ci --prefix client
 npm ci --prefix server
 ```
 
-Copy each directory’s `.env.example` to `.env` and fill in the values. Use the Clerk Frontend API origin including HTTPS for `CLERK_ISSUER`. Keep the Clerk secret and TMDB read token on the server. Vite exposes all `VITE_` variables to the browser. For Atlas, allow your development machine’s IP in the project network settings.
+Copy each directory’s `.env.example` to `.env` and fill in the values. Use the Clerk Frontend API origin including HTTPS for `CLERK_ISSUER`. Keep the Clerk secret and TMDB read token on the server. Set `VITE_API_URL` to the backend origin without `/api`. For Atlas, allow your development machine’s IP in the project network settings.
+
+For hosting, follow the [Vercel and Render deployment guide](docs/DEPLOYMENT.md).
 
 For a **new, empty demo database only**, run `node seed/seedData.js` from the server directory. This script clears existing theatres and shows before inserting sample data. Skip it on a populated database.
 

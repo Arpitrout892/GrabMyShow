@@ -1,5 +1,7 @@
 import express from "express";
 import cors from "cors";
+import mongoose from "mongoose";
+import { clientOrigin } from "./config/origin.js";
 import "dotenv/config";
 import connectDB from "./config/db.js";
 import userRoutes from "./routes/user.routes.js";
@@ -16,7 +18,20 @@ import theatreRoutes from "./routes/theatre.routes.js";
 
 const app = express();
 
-app.use(cors());
+const production = process.env.NODE_ENV === "production";
+const required = ["MONGODB_URI", "TMDB_API_KEY", "CLERK_ISSUER"];
+if (production) required.push("CLIENT_URL", "CLERK_SECRET_KEY");
+for (const name of required) {
+  if (!process.env[name]?.trim()) throw new Error("Missing environment variable " + name);
+}
+const origin = clientOrigin();
+app.disable("x-powered-by");
+if (process.env.RENDER === "true") app.set("trust proxy", 1);
+app.use(cors({ origin: (value, done) => done(null, value === origin) }));
+app.get("/health", (req, res) => {
+  const ready = mongoose.connection.readyState === 1;
+  res.status(ready ? 200 : 503).json({ ready });
+});
 
 // Parse JSON for API requests
 app.post("/api/users/webhook", express.raw({ type: "application/json" }), clerkWebhook);
@@ -45,9 +60,9 @@ app.get("/", (req, res) => {
     res.send("GrabMyShow Backend Running 🚀");
 });
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 8000;
 
 
-app.listen(PORT, () => {
+app.listen(PORT, production ? "0.0.0.0" : undefined, () => {
     console.log(`Server running on port ${PORT}`);
 });

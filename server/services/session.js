@@ -1,3 +1,4 @@
+import { clientOrigin } from "../config/origin.js";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import User from "../models/User.js";
 
@@ -11,7 +12,7 @@ export function sessionGuard(issuer, keys = createRemoteJWKSet(new URL(issuer + 
         issuer, algorithms: ["RS256"], requiredClaims: ["sub", "sid", "exp", "iat", "azp"],
         clockTolerance: 5,
       });
-      const origin = process.env.CLIENT_URL || "http://localhost:5173";
+      const origin = clientOrigin();
       if (payload.azp !== origin || payload.sts === "pending" ||
           typeof payload.sub !== "string" || !payload.sub.startsWith("user_")) {
         throw new Error("Invalid session");

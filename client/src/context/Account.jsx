@@ -1,3 +1,4 @@
+import { API_URL } from "../constants/api";
 import { useAuth, useUser, SignInButton } from "@clerk/react";
 import { useCallback, useEffect, useState } from "react";
 import { AccountContext, useAccount } from "../hooks/useAccount";
@@ -19,7 +20,7 @@ function Session({ id, children }) {
   const request = useCallback(async (path, method = "GET", body) => {
     const token = await getToken();
     if (!token) throw new Error("Sign in to continue.");
-    const response = await fetch("http://localhost:8000/api/users" + path, {
+    const response = await fetch(API_URL + "/users" + path, {
       method, headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });

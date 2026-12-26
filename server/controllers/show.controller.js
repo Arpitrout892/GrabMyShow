@@ -6,13 +6,20 @@ import { getNowPlayingMovies } from "../services/tmdb.service.js";
 export const getShowsByMovie = async (req, res) => {
   try {
     const movieId = Number(req.params.movieId);
-    if (Number.isNaN(movieId)) {
+    if (!Number.isSafeInteger(movieId) || movieId <= 0) {
       return res.status(400).json({
         success: false,
         message: "Invalid movie ID",
       });
     }
 
+    // Refresh missing demo schedules at most once per hour per process.
+    if (pendingSync || (Date.now() >= nextSync && !await Show.exists({ movieId }))) {
+      pendingSync ??= createMissingShows().then(() => {
+        nextSync = Date.now() + 3600000;
+      }).finally(() => { pendingSync = undefined; });
+      await pendingSync;
+    }
     const shows = await Show.find({
       movieId,
       isActive: true,
@@ -43,6 +50,7 @@ export const getShowsByMovie = async (req, res) => {
 
 // Concurrent booking pages should share one sync, including React StrictMode retries.
 let pendingSync;
+let nextSync = 0;
 
 async function createMissingShows() {
   const movies = await getNowPlayingMovies();
@@ -76,21 +84,3 @@ async function createMissingShows() {
 
   return created;
 }
-
-export const syncNowPlayingShows = async (req, res) => {
-  try {
-    pendingSync ??= createMissingShows().finally(() => { pendingSync = undefined; });
-    const created = await pendingSync;
-    res.status(200).json({
-      success: true,
-      message: "Now Playing shows synced successfully.",
-      created,
-    });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({
-      success: false,
-      message: "Failed to sync now playing shows.",
-    });
-  }
-};

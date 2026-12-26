@@ -1,3 +1,4 @@
+import { API_URL } from "../../constants/api";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import "./Booking.css";
@@ -64,7 +65,7 @@ function Booking() {
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    const url = "http://localhost:8000/api/shows";
+    const url = API_URL + "/shows";
     const readShows = async () => {
       const res = await fetch(`${url}/${id}?date=${selectedDate}`, { signal });
       if (!res.ok) throw new Error("Show lookup failed");
@@ -76,12 +77,7 @@ function Booking() {
       setLoading(true);
       setLoadError(false);
       try {
-        let available = await readShows();
-        if (!available.length) {
-          const sync = await fetch(`${url}/sync-now-playing`, { method: "POST", signal });
-          if (!sync.ok) throw new Error("Show sync failed");
-          available = await readShows();
-        }
+        const available = await readShows();
         if (!signal.aborted) setShows(available);
       } catch {
         if (!signal.aborted) setLoadError(true);

@@ -76,7 +76,7 @@ export const getTopRatedMovies = async () => {
 };
 
 export const getMovieDetails = async (id) => {
-    return await request(`/movie/${id}`);
+    return await request(`/movie/${id}?append_to_response=credits,videos,similar`);
 };
 export const getMovieGenres = async () => {
     const data = await request("/genre/movie/list");
@@ -105,3 +105,5 @@ export const getIndianMovies = async () => {
 
     return [...unique.values()];
 };
+
+export const searchMovies = query => request("/search/movie?include_adult=false&query=" + encodeURIComponent(query));
