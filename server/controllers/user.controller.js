@@ -1,79 +1,60 @@
 import { Webhook } from "svix";
 import User from "../models/User.js";
 
-export const clerkWebhook = async (req, res) => {
-  try {
-    const whook = new Webhook(process.env.WEBHOOK_SECRET);
+function clerkProfile(data) {
+  const primary = data.email_addresses.find(e => e.id === data.primary_email_address_id);
+  return {
+    firstName: data.first_name, lastName: data.last_name, imageUrl: data.image_url,
+    email: primary?.email_address || null,
+    profileVerified: primary?.verification?.status === "verified",
+    authProviders: [...new Set([
+      ...(data.password_enabled ? ["password"] : []),
+      ...data.external_accounts.map(a => a.provider.replace(/^oauth_/, "")),
+    ])],
+  };
+}
 
-    const payload = req.body.toString();
+async function saveProfile(clerkId, profile) {
+  const user = await User.findOneAndUpdate({ clerkId }, { $set: profile },
+    { upsert: true, returnDocument: "after", runValidators: true });
+  return user;
+}
 
-    const headers = {
-      "svix-id": req.headers["svix-id"],
-      "svix-timestamp": req.headers["svix-timestamp"],
-      "svix-signature": req.headers["svix-signature"],
+export async function syncUser(req, res) {
+  let profile;
+  if (process.env.CLERK_SECRET_KEY) {
+    const response = await fetch("https://api.clerk.com/v1/users/" + encodeURIComponent(req.clerkId), {
+      headers: { Authorization: "Bearer " + process.env.CLERK_SECRET_KEY },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return res.status(502).json({ message: "Clerk profile unavailable." });
+    profile = clerkProfile(await response.json());
+  } else {
+    // Display metadata only. Session signature determines ownership, never email or provider.
+    const existing = await User.findOne({ clerkId: req.clerkId, profileVerified: true });
+    if (existing) return res.json(existing);
+    const text = key => typeof req.body?.[key] === "string" ? req.body[key].slice(0, 512) : "";
+    profile = {
+      firstName: text("firstName"), lastName: text("lastName"), imageUrl: text("imageUrl"),
+      email: text("email"), profileVerified: false,
+      authProviders: ["google", "password"].filter(p => Array.isArray(req.body?.authProviders) && req.body.authProviders.includes(p)),
     };
-
-    if (!headers["svix-id"] || !headers["svix-timestamp"] || !headers["svix-signature"]) {
-      return res.status(400).json({
-        success: false,
-        message: "Missing Svix headers",
-      });
-    }
-
-    console.log("===== Clerk Webhook Debug =====");
-    console.log("Headers:", headers);
-    console.log("Webhook Secret Present:", !!process.env.WEBHOOK_SECRET);
-    console.log("Payload Type:", typeof payload);
-    const event = whook.verify(payload, headers);
-
-    const { data, type } = event;
-    console.log(`📨 Clerk Event: ${type}`);
-
-    switch (type) {
-      case "user.created":
-        await User.create({
-          clerkId: data.id,
-          firstName: data.first_name,
-          lastName: data.last_name,
-          email: data.email_addresses[0].email_address,
-          imageUrl: data.image_url,
-        });
-        console.log("✅ User saved to MongoDB");
-        break;
-
-      case "user.updated":
-        await User.findOneAndUpdate(
-          { clerkId: data.id },
-          {
-            firstName: data.first_name,
-            lastName: data.last_name,
-            email: data.email_addresses[0].email_address,
-            imageUrl: data.image_url,
-          }
-        );
-        console.log("✏️ User updated");
-        break;
-
-      case "user.deleted":
-        await User.findOneAndDelete({
-          clerkId: data.id,
-        });
-        console.log("🗑️ User deleted");
-        break;
-    }
-
-    return res.status(200).json({
-      success: true,
-      message: "Webhook received",
-    });
-  } catch (error) {
-    console.error("❌ Clerk Webhook Verification Failed");
-    console.error(error);
-    console.error(error?.stack);
-
-    return res.status(400).json({
-      success: false,
-      message: error.message,
-    });
   }
-};
+  res.json(await saveProfile(req.clerkId, profile));
+}
+
+export async function clerkWebhook(req, res) {
+  if (!process.env.WEBHOOK_SECRET) return res.sendStatus(503);
+  let event;
+  try {
+    event = new Webhook(process.env.WEBHOOK_SECRET).verify(req.body, req.headers);
+  } catch {
+    return res.sendStatus(400);
+  }
+  const { type, data } = event;
+  if (type === "user.deleted") await User.deleteOne({ clerkId: data.id });
+  if (type === "user.created" || type === "user.updated") {
+    await saveProfile(data.id, clerkProfile(data));
+  }
+  res.sendStatus(204);
+}

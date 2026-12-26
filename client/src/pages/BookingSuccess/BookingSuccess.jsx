@@ -1,12 +1,10 @@
-import { useLocation } from "react-router-dom";
 import { QRCodeCanvas } from "qrcode.react";
 import "./BookingSuccess.css";
 import { jsPDF } from "jspdf";
 import { useRef } from "react";
 import html2canvas from "html2canvas";
 
-const BookingSuccess = () => {
-  const { state } = useLocation();
+const BookingSuccess = ({ ticket }) => {
   const ticketRef = useRef(null);
 
   const {
@@ -21,7 +19,7 @@ const BookingSuccess = () => {
     format,
     selectedSeats = [],
     totalPrice,
-  } = state || {};
+  } = ticket;
 
   const qrData = JSON.stringify({
     bookingId,
@@ -72,7 +70,7 @@ const BookingSuccess = () => {
     <div className="success-page">
       <div className="success-card">
         <h1>🎟 Your Ticket</h1>
-        <p>Booking Confirmed • Enjoy your movie!</p>
+        <p>Demo booking confirmed • No payment taken</p>
 
         <div className="ticket-details" ref={ticketRef}>
           <div className="ticket-header">
@@ -107,8 +105,8 @@ const BookingSuccess = () => {
           <div className="ticket-divider"></div>
 
           <div className="screen-section">
-            <small>1 Ticket</small>
-            <h3>SCREEN 1</h3>
+            <small>{selectedSeats.length} ticket(s) · Demo</small>
+            <h3>SCREEN {ticket.screen}</h3>
           </div>
 
           <div className="qr-section">

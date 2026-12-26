@@ -1,7 +1,8 @@
 import AppRoutes from "./routes/AppRoutes";
+import { AccountProvider } from "./context/Account";
 
 function App() {
-  return <AppRoutes />;
+  return <AccountProvider><AppRoutes /></AccountProvider>;
 }
 
 export default App;

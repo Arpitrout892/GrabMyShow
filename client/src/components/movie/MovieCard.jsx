@@ -3,7 +3,7 @@ import { TMDB_IMAGE_URL } from "../../constants/api";
 import { useNavigate } from "react-router-dom";
 
 
-function MovieCard({ movie, genres = [] }) {
+function MovieCard({ movie, genres = [], duplicate = false }) {
   const navigate = useNavigate();
   const movieGenres = (movie.genre_ids || [])
     .map((id) => genres?.find((genre) => genre.id === id)?.name)
@@ -12,6 +12,7 @@ function MovieCard({ movie, genres = [] }) {
   return (
     <div 
       className="movie-card"
+      aria-hidden={duplicate || undefined}
       onClick={() => navigate(`/movie/${movie.id}`)}  
     >
       <img
@@ -33,7 +34,7 @@ function MovieCard({ movie, genres = [] }) {
         <p className="movie-genre">
           {movieGenres || "Genre not available"}
         </p>
-        <button className="book-btn">
+        <button className="book-btn" tabIndex={duplicate ? -1 : 0}>
           Book Now
         </button>
       </div>

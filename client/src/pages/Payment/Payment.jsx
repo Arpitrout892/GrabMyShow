@@ -1,5 +1,7 @@
 
-import React, { useState } from "react";
+import { useState } from "react";
+import { SignInButton } from "@clerk/react";
+import { useAccount } from "../../hooks/useAccount";
 import { useLocation, useNavigate } from "react-router-dom";
 import "./Payment.css";
 
@@ -7,6 +9,8 @@ const Payment = () => {
   const { state } = useLocation();
   const navigate = useNavigate();
   const [isProcessing, setIsProcessing] = useState(false);
+  const [error, setError] = useState("");
+  const { id, profile, request } = useAccount();
 
   const {
     movie,
@@ -19,20 +23,19 @@ const Payment = () => {
     totalPrice = 0,
   } = state || {};
 
-  const handlePayment = () => {
+  const handlePayment = async () => {
     setIsProcessing(true);
-
-    setTimeout(() => {
-      const bookingId = `GMS${Date.now()}`;
-
-      navigate("/booking-success", {
-        state: {
-          ...state,
-          bookingId,
-          paymentId: `PAY${Date.now()}`,
-        },
+    setError("");
+    try {
+      const ticket = await request("/bookings", "POST", {
+        showId: state.showId, date: state.showDate, selectedSeats,
+        movie, poster: state.poster, language, format,
       });
-    }, 2000);
+      navigate("/booking-success/" + ticket.bookingId, { replace: true });
+    } catch (err) {
+      setError(err.message);
+      setIsProcessing(false);
+    }
   };
 
   return (
@@ -61,15 +64,19 @@ const Payment = () => {
           <label><input type="radio" name="payment" /> Net Banking</label>
           <label><input type="radio" name="payment" /> Wallet</label>
 
+          <p>Demo checkout · No money will be charged.</p>
+          {error && <p role="alert">{error}</p>}
+          {!state?.showDate ? <p>Please select a show again from the booking page.</p> :
+            !id ? <SignInButton mode="modal"><button className="pay-btn">Sign in to book</button></SignInButton> :
           <button
             className="pay-btn"
             onClick={handlePayment}
-            disabled={isProcessing}
+            disabled={isProcessing || !profile}
           >
             {isProcessing
-              ? "Processing Payment..."
-              : `Proceed to Pay ₹${totalPrice}`}
-          </button>
+              ? "Saving booking…"
+              : `Confirm demo booking · ₹${totalPrice}`}
+          </button>}
         </div>
       </div>
     </div>

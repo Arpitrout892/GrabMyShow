@@ -1,9 +1,9 @@
-import React from "react";
 import Seat from "./Seat";
 import "./SeatGrid.css";
 
 const SeatGrid = ({
   layout,
+  bookedSeats = [],
   selectedSeats,
   setSelectedSeats,
   maxSeats,
@@ -15,23 +15,6 @@ const SeatGrid = ({
       </div>
     );
   }
-
-  const bookedSeats = [
-    "P3", "P9",
-    "N5", "N12",
-    "M2", "M10",
-    "L8",
-    "K6",
-    "J4", "J11",
-    "H7",
-    "G3",
-    "F10",
-    "E8",
-    "D5",
-    "C11",
-    "B2",
-    "A9",
-  ];
 
   const handleSeatClick = (seatId) => {
     if (bookedSeats.includes(seatId)) {

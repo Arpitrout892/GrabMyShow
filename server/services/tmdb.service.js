@@ -56,10 +56,18 @@ export const getPopularMovies = async () => {
 };
 
 export const getUpcomingMovies = async () => {
-    const globalData = await request("/movie/upcoming");
-    const indianMovies = await getIndianMovies();
-
-    return mergeMovies(globalData.results, indianMovies);
+    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata" }).format(new Date());
+    const tomorrow = new Date(today);
+    tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+    const query = "/discover/movie?sort_by=popularity.desc&primary_release_date.gte=" +
+        tomorrow.toISOString().slice(0, 10);
+    const [globalData, indianData] = await Promise.all([
+        request(query),
+        request(query + "&with_origin_country=IN"),
+    ]);
+    return mergeMovies(globalData.results, indianData.results)
+        .filter(movie => movie.release_date > today)
+        .sort((a, b) => a.release_date.localeCompare(b.release_date) || a.id - b.id);
 };
 
 export const getTopRatedMovies = async () => {

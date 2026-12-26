@@ -15,9 +15,6 @@ import {
   getUpcomingMovies,
   getIndianMovies,
 } from "../../api/movie.api";
-function shuffleArray(array) {
-  return [...array].sort(() => Math.random() - 0.5);
-}
 function Home() {
   const [heroMovies, setHeroMovies] = useState([]);
   const [nowPlaying, setNowPlaying] = useState([]);
@@ -113,24 +110,30 @@ function Home() {
 
       <MovieSection
         title="Now Showing"
+        loop
+        viewAllPath="/movies/now-showing"
         movies={nowPlaying}
         genres={genres}
       />
 
       <MovieSection
         title="🇮🇳 Popular in India"
+        loop
+        viewAllPath="/movies/india"
         movies={indianMovies}
         genres={genres}
       />
 
       <MovieSection
         title="Trending"
+        viewAllPath="/movies/trending"
         movies={filteredTrending}
         genres={genres}
       />
 
       <MovieSection
         title="Coming Soon"
+        viewAllPath="/upcoming"
         movies={filteredUpcoming}
         genres={genres}
       />

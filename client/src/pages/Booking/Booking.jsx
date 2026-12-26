@@ -13,7 +13,8 @@ function Booking() {
   const [shows, setShows] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const [cities, setCities] = useState([]);
+  const [loadError, setLoadError] = useState(false);
+  const cities = [...new Set(shows.map(show => show.theatre.city))].sort();
   const [selectedCity, setSelectedCity] = useState("");
   const [showCityModal, setShowCityModal] = useState(true);
 
@@ -48,6 +49,7 @@ function Booking() {
     date.setDate(date.getDate() + index);
 
     return {
+      iso: new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata" }).format(date),
       day: date
         .toLocaleDateString("en-US", { weekday: "short" })
         .toUpperCase(),
@@ -58,29 +60,39 @@ function Booking() {
     };
   });
 
+  const selectedDate = bookingDates[selectedDateIndex].iso;
   useEffect(() => {
-    const fetchCities = async () => {
-      const res = await fetch("http://localhost:8000/api/theatres/cities");
-      const data = await res.json();
-      setCities(data.cities || []);
+    const controller = new AbortController();
+    const { signal } = controller;
+    const url = "http://localhost:8000/api/shows";
+    const readShows = async () => {
+      const res = await fetch(`${url}/${id}?date=${selectedDate}`, { signal });
+      if (!res.ok) throw new Error("Show lookup failed");
+      const { shows } = await res.json();
+      return shows.filter(show => show.theatre);
     };
 
-    fetchCities();
-
     const fetchShows = async () => {
+      setLoading(true);
+      setLoadError(false);
       try {
-        const res = await fetch(`http://localhost:8000/api/shows/${id}`);
-        const data = await res.json();
-        setShows(data.shows || []);
-      } catch (err) {
-        console.error(err);
+        let available = await readShows();
+        if (!available.length) {
+          const sync = await fetch(`${url}/sync-now-playing`, { method: "POST", signal });
+          if (!sync.ok) throw new Error("Show sync failed");
+          available = await readShows();
+        }
+        if (!signal.aborted) setShows(available);
+      } catch {
+        if (!signal.aborted) setLoadError(true);
       } finally {
-        setLoading(false);
+        if (!signal.aborted) setLoading(false);
       }
     };
 
     fetchShows();
-  }, [id]);
+    return () => controller.abort();
+  }, [id, selectedDate]);
 
   const filteredShows = shows.filter((show) => {
     const cityMatch = !selectedCity || show.theatre.city === selectedCity;
@@ -111,6 +123,10 @@ function Booking() {
 
   if (loading) {
     return <div className="booking-page">Loading shows...</div>;
+  }
+
+  if (loadError) {
+    return <div className="booking-page">Could not load showtimes. Please refresh to retry.</div>;
   }
 
   if (shows.length === 0) {
@@ -265,10 +281,6 @@ function Booking() {
                   ))}
                 </div>
               </div>
-              <div className="theatre-status">
-                <span className="cancel-badge">Cancellation Available</span>
-                <button className="fav-btn" type="button">♡</button>
-              </div>
             </div>
 
             <div className="show-times">
@@ -276,6 +288,7 @@ function Booking() {
                 <button
                   key={show._id}
                   className="show-time-btn"
+                  disabled={show.bookedSeats.length >= show.totalSeats}
                   onClick={() => {
                     setSelectedShow(show);
                     setShowSeatModal(true);
@@ -283,7 +296,8 @@ function Booking() {
                 >
                   <strong>{show.showTime}</strong>
                   <small className="show-status">
-                    {Math.random() > 0.65 ? "Fast Filling" : "Available"}
+                    {show.bookedSeats.length >= show.totalSeats ? "Sold out"
+                      : show.bookedSeats.length >= show.totalSeats * 0.75 ? "Fast Filling" : "Available"}
                   </small>
                 </button>
               ))}

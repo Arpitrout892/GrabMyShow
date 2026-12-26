@@ -1,9 +1,9 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import "./SeatSelection.css";
 
 import SeatGrid from "../../components/SeatSelection/SeatGrid";
-import { theatreLayouts } from "../../data/theatreLayouts";
+import { getTheatreLayout } from "../../data/theatreLayouts";
 import Screen from "../../components/SeatSelection/Screen";
 import BookingSummary from "../../components/SeatSelection/BookingSummary";
 
@@ -18,9 +18,16 @@ const SeatSelection = () => {
   const format = state?.format;
 
   const theatreName = theatre?.name || "PVR Nexus Mall";
-  const layout = theatreLayouts[theatreName];
+  const layout = getTheatreLayout(theatreName, show?.totalSeats, show?.ticketPrice);
   const maxSeats = state?.seatCount || 1;
   const [selectedSeats, setSelectedSeats] = useState([]);
+
+  const prices = new Map(layout.sections.flatMap(section =>
+    section.rows.map(({ row }) => [row, section.price])
+  ));
+  const totalPrice = selectedSeats.reduce(
+    (sum, seat) => sum + prices.get(seat.replace(/\d+$/, "")), 0
+  );
 
   return (
     <div className="seat-selection-page">
@@ -66,6 +73,7 @@ const SeatSelection = () => {
           <div className="seat-layout">
             <SeatGrid
               layout={layout}
+              bookedSeats={show?.bookedSeats}
               selectedSeats={selectedSeats}
               setSelectedSeats={setSelectedSeats}
               maxSeats={maxSeats}
@@ -75,6 +83,8 @@ const SeatSelection = () => {
           </div>
 
           <BookingSummary
+            showId={show?._id}
+            showDate={bookingDate?.iso}
             movie={movie?.title}
             poster={movie?.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : null}
             theatre={theatreName}
@@ -83,8 +93,7 @@ const SeatSelection = () => {
             language={language}
             format={format}
             selectedSeats={selectedSeats}
-            totalPrice={selectedSeats.length * 250}
-            onContinue={() => console.log("Proceed to payment")}
+            totalPrice={totalPrice}
           />
         </div>
 

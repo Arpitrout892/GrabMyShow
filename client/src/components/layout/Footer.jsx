@@ -2,7 +2,6 @@ import {
   FaFilm,
   FaGithub,
   FaLinkedin,
-  FaXTwitter,
 } from "react-icons/fa6";
 import { Link } from "react-router-dom";
 import "../../styles/Footer.css";
@@ -21,8 +20,7 @@ function Footer() {
           </Link>
 
           <p>
-            Discover movies, book tickets, explore theatres,
-            and never miss the next blockbuster.
+            Explore movies, save favourites and try a demo booking.
           </p>
         </div>
 
@@ -31,8 +29,6 @@ function Footer() {
           <h4>Quick Links</h4>
 
           <Link to="/">Home</Link>
-          <Link to="/movies">Movies</Link>
-          <Link to="/theatres">Theatres</Link>
           <Link to="/upcoming">Upcoming</Link>
           <Link to="/wishlist">Wishlist</Link>
         </div>
@@ -41,10 +37,10 @@ function Footer() {
         <div className="footer-links">
           <h4>Company</h4>
 
-          <a href="#">About Us</a>
-          <a href="#">Contact</a>
-          <a href="#">Privacy Policy</a>
-          <a href="#">Terms & Conditions</a>
+          <Link to="/about">About Me</Link>
+          <Link to="/contact">Contact Us</Link>
+          <Link to="/privacy">Privacy Policy</Link>
+          <Link to="/terms">Terms &amp; Conditions</Link>
         </div>
 
         {/* Social */}
@@ -53,7 +49,8 @@ function Footer() {
 
           <div className="social-icons">
             <a
-              href="https://github.com/Bhaktiprasadmaharana"
+              href="https://github.com/Arpitrout892"
+              aria-label="Arpit Rout on GitHub"
               target="_blank"
               rel="noreferrer"
             >
@@ -61,27 +58,21 @@ function Footer() {
             </a>
 
             <a
-              href="https://www.linkedin.com/"
+              href="https://www.linkedin.com/in/arpit-rout-2190a0290/"
+              aria-label="Arpit Rout on LinkedIn"
               target="_blank"
               rel="noreferrer"
             >
               <FaLinkedin />
             </a>
 
-            <a
-              href="https://x.com/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <FaXTwitter />
-            </a>
           </div>
         </div>
       </div>
 
       <div className="footer-bottom">
         <p>© 2026 GrabMyShow. All rights reserved.</p>
-        <p>Made with ❤️ by Bhakti Prasad Maharana</p>
+        <p>Portfolio project by Arpit Rout</p>
       </div>
     </footer>
   );

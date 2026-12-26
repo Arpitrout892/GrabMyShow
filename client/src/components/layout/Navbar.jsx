@@ -6,17 +6,18 @@ import {
   FaUser
 } from "react-icons/fa";
 import {
-  SignedIn,
-  SignedOut,
+  Show,
   SignInButton,
   UserButton,
-} from "@clerk/clerk-react";
+} from "@clerk/react";
 
 import { useEffect, useState } from "react";
 import { searchMovies } from "../../services/movie.service";
+import { useAccount } from "../../hooks/useAccount";
 
 function Navbar() {
   const navigate = useNavigate();
+  const { profile } = useAccount();
 
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
@@ -114,18 +115,17 @@ movies.forEach((movie) => {
             <FaHeart />
           </Link>
 
-          <SignedOut>
+          <Show when="signed-out">
             <SignInButton mode="modal">
               <button className="login-btn">
                 <FaUser />
                 Login
               </button>
             </SignInButton>
-          </SignedOut>
+          </Show>
 
-          <SignedIn>
+          <Show when="signed-in">
             <UserButton
-              afterSignOutUrl="/"
               appearance={{
                 elements: {
                   avatarBox: {
@@ -135,15 +135,15 @@ movies.forEach((movie) => {
                 }
               }}
             />
-          </SignedIn>
+          </Show>
         </div>
       </nav>
       <div className="navbar-links">
         <Link to="/">Home</Link>
-        <Link to="/movies">Movies</Link>
-        <Link to="/theatres">Theatres</Link>
         <Link to="/upcoming">Upcoming</Link>
         <Link to="/wishlist">Wishlist</Link>
+        <Link to="/bookings">My Bookings</Link>
+        {profile?.role === "admin" && <Link to="/admin">Admin</Link>}
       </div>
     </div>
   </header>

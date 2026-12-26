@@ -11,7 +11,8 @@ const BookingSummary = ({
   format,
   selectedSeats = [],
   totalPrice = 0,
-  onContinue,
+  showId,
+  showDate,
 }) => {
   const navigate = useNavigate();
   return (
@@ -79,6 +80,8 @@ const BookingSummary = ({
         onClick={() =>
           navigate("/payment", {
             state: {
+              showId,
+              showDate,
               movie,
               poster,
               theatre,

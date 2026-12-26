@@ -13,6 +13,7 @@ import {
 } from "../../services/movie.service";
 
 import "./MovieDetails.css";
+import { WishlistButton } from "../../context/Account";
 
 function MovieDetails() {
   const { id } = useParams();
@@ -107,6 +108,7 @@ function MovieDetails() {
                 <button onClick={() => setIsTrailerOpen(true)}>
                     ▶ Watch Trailer
                 </button>
+                <WishlistButton movie={movie} />
               </div>
             </div>
           </div>
