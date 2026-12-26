@@ -49,8 +49,4 @@ Open [GrabMyShow](http://localhost:5173). The API listens on port 8000. See [acc
 
 Run `npm run build --prefix client` to create a production frontend build.
 
-## Credits
 
-Built on the [original GrabMyShow project](https://github.com/Bhaktiprasadmaharana/GrabMyShow) by Bhakti Prasad Maharana. This version adds persistent bookings, account-specific wishlists, expanded seating layouts, admin controls and a contact inbox.
-
-This product uses the TMDB API but is not endorsed or certified by TMDB.
